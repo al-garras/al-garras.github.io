@@ -10,7 +10,7 @@ html{direction:rtl}
 :root{
   --bg:#2190A6; --surface:rgba(255,255,255,.17); --sunk:rgba(255,255,255,.10); --ink:#FFFFFF; --muted:rgba(255,255,255,.90); --line:rgba(255,255,255,.34);
   --accent:#8EEBC8; --accent-ink:#053B3E; --accent-soft:rgba(142,235,200,.16); --gold:#F4D58A; --gold-soft:rgba(244,213,138,.15);
-  --g1:#2D64A8; --g2:#2F8A5F; --g3:#B0643A; --g4:#9A8233; --g5:#6D55A3; --g6:#4F6B70;
+  --g1:#2D64A8; --g2:#2F8A5F; --g3:#B0643A; --g4:#9A8233; --g5:#6D55A3; --g6:#B03A54; --g7:#1F8586; --g8:#A2468F; --g9:#5F7F25; --g10:#8A5A2E; --g11:#3E4BA8; --g12:#4F6B70;
   --grad:linear-gradient(170deg,#168F99 0%,#2399A9 40%,#2F8FB6 75%,#3A86B4 100%);
   --bar:rgba(16,110,122,.62); --solid:#1E8E9C; --card:rgba(14,98,112,.80);
   --shadow:0 2px 6px rgba(0,25,28,.18),0 10px 30px rgba(0,25,28,.18);
@@ -65,7 +65,7 @@ h2.sec{font-family:var(--f-display);font-size:1.25rem;margin:0 0 4px}
 
 .gen{flex:none;display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 6px;border-radius:8px;font-size:.75rem;font-weight:700;color:#fff;background:var(--g6)}
 .gen[data-g="1"]{background:var(--g1)}.gen[data-g="2"]{background:var(--g2)}.gen[data-g="3"]{background:var(--g3)}
-.gen[data-g="4"]{background:var(--g4)}.gen[data-g="5"]{background:var(--g5)}
+.gen[data-g="4"]{background:var(--g4)}.gen[data-g="5"]{background:var(--g5)}.gen[data-g="6"]{background:var(--g6)}.gen[data-g="7"]{background:var(--g7)}.gen[data-g="8"]{background:var(--g8)}.gen[data-g="9"]{background:var(--g9)}.gen[data-g="10"]{background:var(--g10)}.gen[data-g="11"]{background:var(--g11)}.gen[data-g="12"]{background:var(--g12)}
 :root .gen{color:#fff}
 .gen.inlaw{background:transparent;color:var(--muted);border:1px dashed var(--line)}
 
@@ -111,6 +111,7 @@ h2.sec{font-family:var(--f-display);font-size:1.25rem;margin:0 0 4px}
 .tlegend{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:6px;font-size:.75rem}
 .tlegend span{display:inline-flex;align-items:center;gap:5px}
 .tlegend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.tlegend i.n{width:auto;min-width:17px;height:17px;padding:0 3px;font-style:normal;font-size:.68rem;font-weight:700;line-height:17px;text-align:center;color:#fff}
 .info{position:absolute;left:12px;right:12px;bottom:12px;max-width:560px;margin:0 auto;background:var(--card);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.2);border-radius:18px;padding:14px 16px;box-shadow:var(--shadow);transform:translateY(0);transition:transform .3s ease,opacity .3s ease}
 .info[hidden]{display:block;transform:translateY(130%);opacity:0;pointer-events:none}
 .info h3{margin:0;font-family:var(--f-display);font-size:1.5rem;line-height:1.3;display:flex;align-items:center;gap:8px}
@@ -587,7 +588,7 @@ function relate(a,b){
 }
 
 /* ---------- small renderers ---------- */
-function gen(id){const p=P[id]; if(p.l) return '<span class="gen inlaw" title="من خارج الذرية">—</span>'; const g=p.gen; return g==null?'':`<span class="gen" data-g="${Math.min(g,6)}" title="الجيل ${g} من ${ROOTN()}">${g}</span>`}
+function gen(id){const p=P[id]; if(p.l) return '<span class="gen inlaw" title="من خارج الذرية">—</span>'; const g=p.gen; return g==null?'':`<span class="gen" data-g="${Math.min(g,12)}" title="الجيل ${g} من ${ROOTN()}">${g}</span>`}
 function card(id,sub){
   const p=P[id]; if(!p) return '';
   return `<button class="pc" type="button" data-p="${id}">${gen(id)}<span class="t"><b>${esc(p.n)}</b><small>${esc(sub??shortChain(id,3))}</small></span></button>`;
@@ -611,6 +612,28 @@ function layout(){
   nodes.push(root); laid[ROOT_ID]=root;
   // fixed top: every person of the first FIX generations has their children shown
   let level=[root], levelTop=root.y, L=0;
+  if(FIX>=2&&FAM.fan!==false){
+    // a fan: generation d sits on a half-circle of radius d*R/FIX around the root, each branch in its own slice
+    const seen=new Set([ROOT_ID]);
+    const build=(id,d)=>{ const t={id,d,kids:[],w:d?Math.max(58,textW(P[id].n)+30):root.w};
+      if(d<FIX) for(const k of kidsOf(id)) if(!seen.has(k)){ seen.add(k); t.kids.push(build(k,d+1)); }
+      return t; };
+    const tr=build(ROOT_ID,0), leaves=[];
+    const walk=t=>{ if(!t.kids.length&&t.d>0) leaves.push(t); t.kids.forEach(walk); }; walk(tr);
+    if(leaves.length){
+      const SPAN=Math.PI*0.9, need=leaves.reduce((x,t)=>x+t.w+GAP,0);
+      const R=Math.max(FIX*LIFT*1.2, need/SPAN);
+      let ang=SPAN/2;                                   // RTL: the first child on the right
+      const place=t=>{ if(!t.kids.length){ const da=(t.w+GAP)/R; t.a=ang-da/2; ang-=da; }
+        else { t.kids.forEach(place); t.a=(t.kids[0].a+t.kids[t.kids.length-1].a)/2; } };
+      place(tr);
+      const put=t=>{ for(const c of t.kids){ const r=Math.max(c.d*R/FIX, c.d*LIFT);
+          const n={id:c.id,x:r*Math.sin(c.a),y:-(root.h/2)-r*Math.cos(c.a),w:c.w,h:PH,depth:c.d,parent:t.id};
+          nodes.push(n); laid[c.id]=n; links.push({id:t.id+'>'+c.id,s:laid[t.id],t:n}); levelTop=Math.min(levelTop,n.y); put(c); } };
+      put(tr);
+    }
+    L=FIX;
+  } else
   for(; L<FIX; L++){
     const items=[];
     for(const o of level) for(const k of kidsOf(o.id)) if(!laid[k]&&!items.some(it=>it.k===k)) items.push({k,o});
@@ -655,7 +678,7 @@ function linkPath(l){ const s=l.s,t=l.t, sy=s.y-s.h/2+4, ty=t.y+t.h/2, my=(sy+ty
 function strokeW(d){ return [11,7,4.6,3.4,2.6,2.1,1.8][Math.min(d-1,6)] }
 function onPath(){ const set=new Set(); if(!SEL) return set; for(const x of OPEN){ set.add(x); if(x===SELP) break; } set.add(SEL); return set; }
 let SELP=null;
-function nodeFill(d){ return d.id===ROOT_ID?'#0A3D40':`var(--g${Math.min(d.depth||P[d.id].gen||1,6)})` }  // colour by the chart being viewed: parent's generation + 1
+function nodeFill(d){ return d.id===ROOT_ID?'#0A3D40':`var(--g${Math.min(d.depth||P[d.id].gen||1,12)})` }  // colour by the chart being viewed: parent's generation + 1
 function drawDeco(){
   const r=laid[ROOT_ID], y=r.y+r.h/2;
   const trunk=`M-30,${y} C-32,${y+70} -38,${y+150} -70,${y+215} L70,${y+215} C38,${y+150} 32,${y+70} 30,${y} Z`;
@@ -693,13 +716,13 @@ function renderTree(anim=true){
     this.innerHTML = (k&&!open&&d.id!==ROOT_ID)? `<circle cx="${d.w/2-6}" cy="${-d.h/2+2}" r="10"/><text x="${d.w/2-6}" y="${-d.h/2+3}" text-anchor="middle" dominant-baseline="central">${k}</text>`:''; });
   M.transition(T).style('opacity',1).attr('transform',d=>`translate(${d.x},${d.y})`);
 }
-function fitTo(ids,dur=650){
+function fitTo(ids,dur=650,minK=.42){
   const el=document.getElementById('treeSvg'), W=el.clientWidth, Hh=el.clientHeight; if(!W||!Hh) return false;
   const ns=ids.map(i=>laid[i]).filter(Boolean); if(!ns.length) return false;
   let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
   for(const n of ns){x0=Math.min(x0,n.x-n.w/2);x1=Math.max(x1,n.x+n.w/2);y0=Math.min(y0,n.y-n.h/2-14);y1=Math.max(y1,n.y+n.h/2)}
   const padTop=70, padBot=SEL?190:40;
-  let k=Math.min((W-32)/(x1-x0), (Hh-padTop-padBot)/(y1-y0), 1.15); k=Math.max(k,.42);
+  let k=Math.min((W-32)/(x1-x0), (Hh-padTop-padBot)/(y1-y0), 1.15); k=Math.max(k,minK);
   const cx=(x0+x1)/2, cy=(y0+y1)/2;
   const t=d3.zoomIdentity.translate(W/2-cx*k, padTop+(Hh-padTop-padBot)/2-cy*k).scale(k);
   d3.select(el).transition().duration(dur).ease(d3.easeCubicInOut).call(zoom.transform,t);
@@ -748,7 +771,7 @@ function initTree(){
   renderTree(false);
   requestAnimationFrame(()=>{ if(!document.getElementById('treeSvg').closest('[hidden]')) treeShown(); });
 }
-function treeShown(){ measureBars(); if(!firstFit) firstFit=fitTo(topIds(),0)!==false; }
+function treeShown(){ measureBars(); if(!firstFit) firstFit=fitTo(topIds(),0,.2)!==false; }
 function measureBars(){ const r=document.documentElement.style; r.setProperty('--toph',document.querySelector('.top').getBoundingClientRect().bottom+'px'); r.setProperty('--tabh',document.querySelector('.tabs').getBoundingClientRect().height+'px'); }
 addEventListener('resize',()=>{ measureBars(); if(FT&&!$('#v-full').hidden) ftRedraw(); });
 /* ---------- the whole tree, every branch open ---------- */
@@ -757,7 +780,7 @@ addEventListener('resize',()=>{ measureBars(); if(FT&&!$('#v-full').hidden) ftRe
 // children sit together at the top of the stem. So the family grows up into one tall tree.
 let FT=null;
 const FPH=34, FGX=26, FGY=22, FLIFT=34;
-function ftColors(){ const cs=getComputedStyle(document.documentElement); return [0,1,2,3,4,5,6].map(g=>g?cs.getPropertyValue('--g'+Math.min(g,6)).trim():'#0A3D40'); }
+function ftColors(){ const cs=getComputedStyle(document.documentElement); return [0,1,2,3,4,5,6,7,8,9,10,11,12].map(g=>g?cs.getPropertyValue('--g'+g).trim():'#0A3D40'); }
 function ftBuild(){
   const ch={};
   for(const p of LIST){ if(p.l||p.gen==null||p.gen<1) continue; const t=treeParent(p); if(t)(ch[t]||(ch[t]=[])).push(p.i); }
@@ -832,7 +855,7 @@ function ftDraw(ctx,W,H,t,opt={}){
   for(const n of nodes){ if(!vis(n.px,n.py)) continue;
     const root=n.depth===0, h=root?50:FPH, w=n.w, x=n.px-w/2, y=n.py-h/2;
     ctx.beginPath(); ctx.roundRect? ctx.roundRect(x,y,w,h,h/2) : ctx.rect(x,y,w,h);
-    ctx.fillStyle=col[Math.min(n.depth,6)]; ctx.fill();
+    ctx.fillStyle=col[Math.min(n.depth,12)]; ctx.fill();
     const me=mine&&n.id===opt.me, se=hl&&n.id===opt.sel;
     ctx.lineWidth=me||se?Math.max(3,2/k):Math.max(1,.8/k); ctx.strokeStyle=se?'#FFF6C9':me?'#F4D58A':root?'#F4D58A':'rgba(255,255,255,.4)'; ctx.stroke();
     if(text){ ctx.fillStyle='#fff'; ctx.font=root?`700 24px ${fd}`:`600 15px ${ff}`; ctx.fillText(P[n.id].n,n.px,n.py+1); } }
@@ -861,7 +884,7 @@ function initFull(){
     const n=FT.qt.find(wx,wy,Math.max(22/t.k,8)); ftPick(n?n.id:null); });
   const gens=d3.rollup(FT.nodes.filter(n=>n.depth),v=>v.length,n=>n.depth);
   const lbl=['','أبناء '+ROOTN(),'الأحفاد','الجيل الثالث','الجيل الرابع','الجيل الخامس','الجيل السادس','الجيل السابع'];
-  $('#ftLegend').innerHTML=[...gens].sort((a,b)=>a[0]-b[0]).map(([g,c])=>`<span><i style="background:${FT.col[Math.min(g,6)]}"></i>${lbl[g]||'الجيل '+g} <b>${c}</b></span>`).join('');
+  $('#ftLegend').innerHTML=[...gens].sort((a,b)=>a[0]-b[0]).map(([g,c])=>`<span><i style="background:${FT.col[Math.min(g,12)]}"></i>${lbl[g]||'الجيل '+g} <b>${c}</b></span>`).join('');
   $('#ftCount').textContent=`${FT.nodes.length-1} نفسًا من ذرية ${ROOTN()} في ${FT.depth} أجيال`;
 }
 function ftPick(id){ FT.sel=id; ftRedraw(); const box=$('#ftInfo');
@@ -1306,7 +1329,7 @@ document.addEventListener('click',e=>{
   if(t.id==='ftMe'){ ftPick(ME); return ftFocus(ME); }
   if(t.id==='ftSave'){ t.disabled=true; setTimeout(()=>{ try{ ftSaveImage(); } finally{ t.disabled=false; } },30); return; }
   if(t.id==='ftShotX'){ $('#ftShot').hidden=true; $('#ftShot').innerHTML=''; return; }
-  if(t.id==='tHome'){ OPEN=[ROOT_ID]; SEL=null; renderTree(); showInfo(); fitTo(topIds()); return; }
+  if(t.id==='tHome'){ OPEN=[ROOT_ID]; SEL=null; renderTree(); showInfo(); fitTo(topIds(),650,.2); return; }
   if(t.id==='tMe'){ openTo(ME); return; }
   if(t.id==='infoX'){ SEL=null; renderTree(); showInfo(); return; }
   if(t.id==='tIn'||t.id==='tOut'){ d3.select('#treeSvg').transition().duration(300).call(zoom.scaleBy,t.id==='tIn'?1.35:1/1.35); return; }
@@ -1384,8 +1407,8 @@ function firstData(){
   for(const p of arr){ p._cs=[chain(p.i,6).map(x=>norm(P[x].n))];
     if(viaMother(p.i)){ const f=fatherName(p.i); if(f) p._cs.push(tokens(p.n+' '+f)); p._cs.push([norm(p.n),...chain(p.m,5).map(x=>norm(P[x].n))]); } }
   if(ME&&!P[ME]){ME=null;store.set('me',null)}
-  const cols=[['1','أبناء '+ROOTN()],['2','الأحفاد'],['3','الجيل الثالث'],['4','الجيل الرابع'],['5','الخامس وما بعده']];
-  $('#legend').innerHTML=cols.map(([g,l])=>`<span><i style="background:var(--g${g})"></i>${l}</span>`).join('');
+  const maxG=Math.min(12,Math.max(1,...arr.map(p=>p.gen||0)));
+  $('#legend').innerHTML='<span>الأجيال:</span>'+d3.range(1,maxG+1).map(g=>`<i class="n" style="background:var(--g${g})" title="الجيل ${g}">${g}</i>`).join('');
   $('#loading').remove(); initTree(); updMe(); route();
   supBadge();
   $('#noteBtn').href=waLink('ملاحظة على تطبيق شجرة '+FAM.family+': ');
