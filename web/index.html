@@ -637,8 +637,12 @@ function layout(){
       const put=t=>{ t.kids.forEach((c,i)=>{ c.si=i; }); for(const c of t.kids){
           // stagger: neighbours alternate a little higher / lower, so the crown looks like branches, not a ring
           const jig=(c.kids.length?.14:.26)*step*((c.lf??c.si)%2?1:-1);
-          const r=Math.max(c.d*step, c.d*LIFT)+(c.d>1?jig:0);
-          const n={id:c.id,x:r*Math.sin(c.a),y:-(root.h/2)-r*Math.cos(c.a),w:c.w,h:PH,depth:c.d,parent:t.id};
+          let n;
+          const R3=Math.max(3*LIFT*1.05, R*0.62);
+          if(c.d===1) n={id:c.id,x:0,y:-(root.h/2)-62,w:c.w,h:PH,depth:1,parent:t.id};
+          else if(c.d===2){ const k=t.kids.length, i=c.si; n={id:c.id,x:(k===1?0:((k-1)/2-i)*120),y:-(root.h/2)-140,w:c.w,h:PH,depth:2,parent:t.id}; }
+          else { const r=c.d===3?R3:R3+(c.d-3)*LIFT*1.25+jig*1.4;
+            n={id:c.id,x:r*Math.sin(c.a),y:-(root.h/2)-60-r*Math.cos(c.a),w:c.w,h:PH,depth:c.d,parent:t.id}; }
           nodes.push(n); laid[c.id]=n; links.push({id:t.id+'>'+c.id,s:laid[t.id],t:n}); levelTop=Math.min(levelTop,n.y); put(c); } };
       put(tr);
     }
