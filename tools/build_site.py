@@ -4,7 +4,7 @@ It is the same page as the Android app, served from the web: d3 and the fonts co
 it can be added to the iPhone home screen as an icon, and a service worker keeps it working
 without internet. Family data still comes live from the sheet's publish link."""
 import hashlib, pathlib, re, shutil, json
-from family import FAM, APP_NAME, inject
+from family import FAM, APP_NAME, inject, THEME
 
 root = pathlib.Path(__file__).resolve().parent.parent
 src, assets, extra = root / 'web', root / 'android/app/src/main/assets/www', root / 'site-src'
@@ -25,7 +25,7 @@ head = f'''<!doctype html>
 <meta charset="utf-8">
 <title>{title}</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#168F99">
+<meta name="theme-color" content="{THEME[0]}">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -56,7 +56,7 @@ for f in ('icon-180.png', 'icon-192.png', 'icon-512.png'):
 (out / 'manifest.json').write_text(json.dumps({
     'name': APP_NAME, 'short_name': FAM['family'], 'lang': 'ar', 'dir': 'rtl',
     'start_url': './', 'scope': './', 'display': 'standalone',
-    'background_color': '#168F99', 'theme_color': '#168F99',
+    'background_color': THEME[0], 'theme_color': THEME[0],
     'icons': [{'src': 'icon-192.png', 'sizes': '192x192', 'type': 'image/png'},
               {'src': 'icon-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'any maskable'}],
 }, ensure_ascii=False, indent=1), encoding='utf-8')

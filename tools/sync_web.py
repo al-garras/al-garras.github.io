@@ -1,7 +1,7 @@
 """Copy the web app (web/) into the Android assets, making it work offline:
 d3 and the Arabic fonts are served from the app itself instead of the internet."""
 import pathlib, re, shutil
-from family import FAM, APP_NAME, inject
+from family import FAM, APP_NAME, inject, THEME
 root = pathlib.Path(__file__).resolve().parent.parent
 src, dst = root / 'web', root / 'android/app/src/main/assets/www'
 dst.mkdir(parents=True, exist_ok=True)
@@ -13,4 +13,9 @@ html = html.replace('</head>', '<link rel="stylesheet" href="fonts/fonts.css">\n
 shutil.copy(src / 'data.json', dst / 'data.json')
 res = root / 'android/app/src/main/res/values/strings.xml'
 res.write_text('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="app_name">' + APP_NAME + '</string>\n</resources>\n', encoding='utf-8')
+th = root / 'android/app/src/main/res/values/themes.xml'
+t = th.read_text(encoding='utf-8')
+t = re.sub(r'<color name="teal">#[0-9A-Fa-f]{6}</color>', '<color name="teal">' + THEME[0] + '</color>', t)
+t = re.sub(r'<color name="teal_dark">#[0-9A-Fa-f]{6}</color>', '<color name="teal_dark">' + THEME[1] + '</color>', t)
+th.write_text(t, encoding='utf-8')
 print('synced', len(html), 'bytes')

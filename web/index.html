@@ -16,11 +16,15 @@ html{direction:rtl}
   --shadow:0 2px 6px rgba(0,25,28,.18),0 10px 30px rgba(0,25,28,.18);
   --f-body:"Thmanyah Sans","IBM Plex Sans Arabic",system-ui,sans-serif;
   --f-display:"Thmanyah Serif Display","Noto Naskh Arabic","IBM Plex Sans Arabic",serif;
-  --r:16px; color-scheme:dark;
+  --r:16px; color-scheme:dark; --root:#0A3D40; --gc0:#168F99; --gc1:#2399A9; --gc2:#2F8FB6; --gc3:#3A86B4;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --grad:linear-gradient(170deg,#0E6B74 0%,#1B8A98 45%,#3A9FC4 100%); --bar:rgba(6,70,80,.72); --solid:#136E7A; --bg:#167C88; --card:rgba(6,62,72,.86)}}
 :root[data-theme="dark"]{--grad:linear-gradient(170deg,#0E6B74 0%,#1B8A98 45%,#3A9FC4 100%); --bar:rgba(6,70,80,.72); --solid:#136E7A; --bg:#167C88; --card:rgba(6,62,72,.86)}
+/* family colour themes (family.json: theme) */
+:root[data-fam="green"]{--g2:#44A578;--bg:#1D5C44;--grad:linear-gradient(170deg,#0F4733 0%,#1A6548 40%,#2A7A57 75%,#358565 100%);--bar:rgba(9,48,34,.74);--solid:#175A41;--card:rgba(8,46,33,.88);--accent:#F4D58A;--accent-ink:#2A2205;--accent-soft:rgba(244,213,138,.16);--root:#0A2C20;--gc0:#0F4733;--gc1:#1A6548;--gc2:#2A7A57;--gc3:#358565}
+:root[data-fam="sand"]{--bg:#7A5634;--grad:linear-gradient(170deg,#4E321C 0%,#6B4A2C 40%,#87603A 75%,#9A7146 100%);--bar:rgba(56,35,18,.74);--solid:#664629;--card:rgba(52,33,17,.88);--accent:#F4D58A;--accent-ink:#2A2205;--accent-soft:rgba(244,213,138,.16);--root:#33200F;--gc0:#4E321C;--gc1:#6B4A2C;--gc2:#87603A;--gc3:#9A7146}
+:root[data-fam="navy"]{--bg:#1C2E57;--grad:linear-gradient(170deg,#0F1B3A 0%,#1A2B52 40%,#243C6B 75%,#2E4A7E 100%);--bar:rgba(11,20,44,.74);--solid:#192A50;--card:rgba(11,20,42,.88);--accent:#F4D58A;--accent-ink:#2A2205;--accent-soft:rgba(244,213,138,.16);--root:#0A1430;--gc0:#0F1B3A;--gc1:#1A2B52;--gc2:#243C6B;--gc3:#2E4A7E}
 
 *{box-sizing:border-box}
 html,body{height:100%}
@@ -400,6 +404,7 @@ document.documentElement.lang="ar";document.documentElement.dir="rtl";
 (()=>{
 /*FAMILY*/const FAM={"family":"آل فلان","root_id":"P0001","source":"كتاب العائلة"};/*END*/
 const ROOT_ID=FAM.root_id, ROOTN=()=>P[ROOT_ID].n;
+if(FAM.theme) document.documentElement.dataset.fam=FAM.theme;
 let P={}, KIDS={}, LIST=[];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -678,7 +683,7 @@ function linkPath(l){ const s=l.s,t=l.t, sy=s.y-s.h/2+4, ty=t.y+t.h/2, my=(sy+ty
 function strokeW(d){ return [11,7,4.6,3.4,2.6,2.1,1.8][Math.min(d-1,6)] }
 function onPath(){ const set=new Set(); if(!SEL) return set; for(const x of OPEN){ set.add(x); if(x===SELP) break; } set.add(SEL); return set; }
 let SELP=null;
-function nodeFill(d){ return d.id===ROOT_ID?'#0A3D40':`var(--g${Math.min(d.depth||P[d.id].gen||1,12)})` }  // colour by the chart being viewed: parent's generation + 1
+function nodeFill(d){ return d.id===ROOT_ID?'var(--root)':`var(--g${Math.min(d.depth||P[d.id].gen||1,12)})` }  // colour by the chart being viewed: parent's generation + 1
 function drawDeco(){
   const r=laid[ROOT_ID], y=r.y+r.h/2;
   const trunk=`M-30,${y} C-32,${y+70} -38,${y+150} -70,${y+215} L70,${y+215} C38,${y+150} 32,${y+70} 30,${y} Z`;
@@ -780,7 +785,7 @@ addEventListener('resize',()=>{ measureBars(); if(FT&&!$('#v-full').hidden) ftRe
 // children sit together at the top of the stem. So the family grows up into one tall tree.
 let FT=null;
 const FPH=34, FGX=26, FGY=22, FLIFT=34;
-function ftColors(){ const cs=getComputedStyle(document.documentElement); return [0,1,2,3,4,5,6,7,8,9,10,11,12].map(g=>g?cs.getPropertyValue('--g'+g).trim():'#0A3D40'); }
+function ftColors(){ const cs=getComputedStyle(document.documentElement); return [0,1,2,3,4,5,6,7,8,9,10,11,12].map(g=>g?cs.getPropertyValue('--g'+g).trim():cs.getPropertyValue('--root').trim()); }
 function ftBuild(){
   const ch={};
   for(const p of LIST){ if(p.l||p.gen==null||p.gen<1) continue; const t=treeParent(p); if(t)(ch[t]||(ch[t]=[])).push(p.i); }
@@ -822,7 +827,7 @@ function ftPath(id){ const s=new Set(); let n=FT&&FT.map[id]; while(n){ s.add(n.
 function ftDraw(ctx,W,H,t,opt={}){
   const {nodes,links,stems,col}=FT, k=t.k, all=!!opt.all;
   ctx.save(); ctx.clearRect(0,0,W,H);
-  if(opt.bg){ const g=ctx.createLinearGradient(0,0,W*.3,H); [['#168F99',0],['#2399A9',.4],['#2F8FB6',.75],['#3A86B4',1]].forEach(([c,o])=>g.addColorStop(o,c)); ctx.fillStyle=g; ctx.fillRect(0,0,W,H); }
+  if(opt.bg){ const g=ctx.createLinearGradient(0,0,W*.3,H); const cs=getComputedStyle(document.documentElement); [['--gc0',0],['--gc1',.4],['--gc2',.75],['--gc3',1]].forEach(([c,o])=>g.addColorStop(o,cs.getPropertyValue(c).trim())); ctx.fillStyle=g; ctx.fillRect(0,0,W,H); }
   ctx.translate(t.x,t.y); ctx.scale(k,k);
   const vx0=-t.x/k-300, vy0=-t.y/k-300, vx1=(W-t.x)/k+300, vy1=(H-t.y)/k+300;
   const vis=(x,y)=>all||(x>vx0&&x<vx1&&y>vy0&&y<vy1);
