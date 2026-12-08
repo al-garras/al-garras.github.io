@@ -604,23 +604,44 @@ let OPEN=[ROOT_ID], SEL=null, svg, zoom, measureCtx, laid={}, firstFit=false;
 const PH=36, RH=50, TIER=54, GAP=12, LIFT=112;
 function textW(t,big){ if(!measureCtx){measureCtx=document.createElement('canvas').getContext('2d')} measureCtx.font=(big?'700 22px ':'600 15px ')+getComputedStyle(document.body).fontFamily; return measureCtx.measureText(t).width }
 function perRow(){ return innerWidth<520?4:(innerWidth<900?6:8) }
+const FIX=Math.max(1,parseInt(FAM.open_levels)||1);   // generations whose children are always shown (family.json: open_levels)
 function layout(){
   const nodes=[], links=[]; laid={};
   const root={id:ROOT_ID,x:0,y:0,w:Math.max(110,textW(P[ROOT_ID].n,true)+56),h:RH,depth:0};
   nodes.push(root); laid[ROOT_ID]=root;
-  let opener=root, levelTop=root.y;
-  for(let L=0; L<OPEN.length; L++){
+  // fixed top: every person of the first FIX generations has their children shown
+  let level=[root], levelTop=root.y, L=0;
+  for(; L<FIX; L++){
+    const items=[];
+    for(const o of level) for(const k of kidsOf(o.id)) if(!laid[k]&&!items.some(it=>it.k===k)) items.push({k,o});
+    if(!items.length) break;
+    const per=items.length<=12?items.length:Math.max(perRow(),Math.ceil(items.length/2)), tiers=Math.ceil(items.length/per);
+    const cx=level.reduce((a,n)=>a+n.x,0)/level.length;
+    const baseY=levelTop-LIFT-(L===0?(root.h-PH)/2:0), next=[];
+    for(let t=0;t<tiers;t++){
+      const row=items.slice(t*per,(t+1)*per);
+      const ws=row.map(it=>Math.max(58,textW(P[it.k].n)+30));
+      const tot=ws.reduce((a,b)=>a+b,0)+GAP*(row.length-1);
+      let x=cx+tot/2; const y=baseY-t*TIER;
+      row.forEach((it,i)=>{ const w=ws[i]; const n={id:it.k,x:x-w/2,y,w,h:PH,depth:L+1,parent:it.o.id}; x-=w+GAP; nodes.push(n); laid[it.k]=n; next.push(n); links.push({id:it.o.id+'>'+it.k,s:it.o,t:n}); });
+    }
+    levelTop=baseY-(tiers-1)*TIER; level=next;
+  }
+  // below the fixed top: one branch open at each level
+  if(OPEN.length<=L||!laid[OPEN[L]]) return {nodes,links};
+  let opener=laid[OPEN[L]];
+  for(; L<OPEN.length; L++){
     const o=OPEN[L]; if(o!==opener.id) break;
     const ks=kidsOf(o); if(!ks.length) break;
     const pr=perRow(), tiers=Math.ceil(ks.length/pr), per=Math.ceil(ks.length/tiers);
     // the next generation always starts above every row of the one below it, so rows never overlap
-    const baseY=Math.min(opener.y,levelTop)-LIFT-(L===0?(opener.h-PH)/2:0);
+    const baseY=Math.min(opener.y,levelTop)-LIFT;
     let next=null;
     for(let t=0;t<tiers;t++){
       const row=ks.slice(t*per,(t+1)*per);
       const ws=row.map(k=>Math.max(58,textW(P[k].n)+30));
       const tot=ws.reduce((a,b)=>a+b,0)+GAP*(row.length-1);
-      let x=opener.x+tot/2 - (t%2? -ws[0]*0.0:0);       // RTL: first child on the right
+      let x=opener.x+tot/2;       // RTL: first child on the right
       const y=baseY-t*TIER;
       row.forEach((k,i)=>{ const w=ws[i]; const n={id:k,x:x-w/2,y,w,h:PH,depth:L+1,parent:o}; x-=w+GAP; nodes.push(n); laid[k]=n; links.push({id:o+'>'+k,s:opener,t:n}); if(OPEN[L+1]===k) next=n; });
     }
@@ -629,6 +650,7 @@ function layout(){
   }
   return {nodes,links};
 }
+function topIds(){ return Object.values(laid).filter(n=>n.depth<=FIX).map(n=>n.id); }
 function linkPath(l){ const s=l.s,t=l.t, sy=s.y-s.h/2+4, ty=t.y+t.h/2, my=(sy+ty)/2; return `M${s.x},${sy} C${s.x},${my} ${t.x},${my+ (sy-ty)*.12} ${t.x},${ty}`; }
 function strokeW(d){ return [11,7,4.6,3.4,2.6,2.1,1.8][Math.min(d-1,6)] }
 function onPath(){ const set=new Set(); if(!SEL) return set; for(const x of OPEN){ set.add(x); if(x===SELP) break; } set.add(SEL); return set; }
@@ -667,13 +689,13 @@ function renderTree(anim=true){
   M.select('rect').attr('x',d=>-d.w/2).attr('y',d=>-d.h/2).attr('width',d=>d.w).attr('height',d=>d.h).attr('rx',d=>d.h/2).attr('fill',d=>nodeFill(d))
    .attr('stroke',d=>d.id===ROOT_ID?'var(--gold)':null).attr('stroke-width',d=>d.id===ROOT_ID?2:null);
   M.select('text').text(d=>P[d.id].n).attr('y',1);
-  M.select('.bud').each(function(d){ const k=kidsOf(d.id).length, open=OPEN.includes(d.id)&&d.id!==ROOT_ID;
+  M.select('.bud').each(function(d){ const k=kidsOf(d.id).length, open=(OPEN.includes(d.id)||d.depth<FIX)&&d.id!==ROOT_ID;
     this.innerHTML = (k&&!open&&d.id!==ROOT_ID)? `<circle cx="${d.w/2-6}" cy="${-d.h/2+2}" r="10"/><text x="${d.w/2-6}" y="${-d.h/2+3}" text-anchor="middle" dominant-baseline="central">${k}</text>`:''; });
   M.transition(T).style('opacity',1).attr('transform',d=>`translate(${d.x},${d.y})`);
 }
 function fitTo(ids,dur=650){
-  const el=document.getElementById('treeSvg'), W=el.clientWidth, Hh=el.clientHeight; if(!W||!Hh) return;
-  const ns=ids.map(i=>laid[i]).filter(Boolean); if(!ns.length) return;
+  const el=document.getElementById('treeSvg'), W=el.clientWidth, Hh=el.clientHeight; if(!W||!Hh) return false;
+  const ns=ids.map(i=>laid[i]).filter(Boolean); if(!ns.length) return false;
   let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
   for(const n of ns){x0=Math.min(x0,n.x-n.w/2);x1=Math.max(x1,n.x+n.w/2);y0=Math.min(y0,n.y-n.h/2-14);y1=Math.max(y1,n.y+n.h/2)}
   const padTop=70, padBot=SEL?190:40;
@@ -681,6 +703,7 @@ function fitTo(ids,dur=650){
   const cx=(x0+x1)/2, cy=(y0+y1)/2;
   const t=d3.zoomIdentity.translate(W/2-cx*k, padTop+(Hh-padTop-padBot)/2-cy*k).scale(k);
   d3.select(el).transition().duration(dur).ease(d3.easeCubicInOut).call(zoom.transform,t);
+  return true;
 }
 function focusIds(id){ const ks=OPEN.includes(id)?kidsOf(id):[]; const p=SELP; return [id,...ks, ...(ks.length?[]:(p?[p,...kidsOf(p)]:[]))]; }
 function select(id,{toggleOpen=true,via=null}={}){
@@ -723,8 +746,9 @@ function initTree(){
   svg.on('click',e=>{ const g=e.target.closest('g.nd'); if(g){ const d=d3.select(g).datum(); select(d.id,{via:d.parent}); } });
   svg.on('keydown',e=>{ if(e.key==='Enter'){ const g=e.target.closest('g.nd'); if(g){const d=d3.select(g).datum(); select(d.id,{via:d.parent});} } });
   renderTree(false);
+  requestAnimationFrame(()=>{ if(!document.getElementById('treeSvg').closest('[hidden]')) treeShown(); });
 }
-function treeShown(){ measureBars(); if(!firstFit){ firstFit=true; fitTo([ROOT_ID,...kidsOf(ROOT_ID)],0);} }
+function treeShown(){ measureBars(); if(!firstFit) firstFit=fitTo(topIds(),0)!==false; }
 function measureBars(){ const r=document.documentElement.style; r.setProperty('--toph',document.querySelector('.top').getBoundingClientRect().bottom+'px'); r.setProperty('--tabh',document.querySelector('.tabs').getBoundingClientRect().height+'px'); }
 addEventListener('resize',()=>{ measureBars(); if(FT&&!$('#v-full').hidden) ftRedraw(); });
 /* ---------- the whole tree, every branch open ---------- */
@@ -1282,7 +1306,7 @@ document.addEventListener('click',e=>{
   if(t.id==='ftMe'){ ftPick(ME); return ftFocus(ME); }
   if(t.id==='ftSave'){ t.disabled=true; setTimeout(()=>{ try{ ftSaveImage(); } finally{ t.disabled=false; } },30); return; }
   if(t.id==='ftShotX'){ $('#ftShot').hidden=true; $('#ftShot').innerHTML=''; return; }
-  if(t.id==='tHome'){ OPEN=[ROOT_ID]; SEL=null; renderTree(); showInfo(); fitTo([ROOT_ID,...kidsOf(ROOT_ID)]); return; }
+  if(t.id==='tHome'){ OPEN=[ROOT_ID]; SEL=null; renderTree(); showInfo(); fitTo(topIds()); return; }
   if(t.id==='tMe'){ openTo(ME); return; }
   if(t.id==='infoX'){ SEL=null; renderTree(); showInfo(); return; }
   if(t.id==='tIn'||t.id==='tOut'){ d3.select('#treeSvg').transition().duration(300).call(zoom.scaleBy,t.id==='tIn'?1.35:1/1.35); return; }

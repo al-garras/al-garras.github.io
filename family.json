@@ -1,8 +1,9 @@
 {
-  "family": "آل سالم",
+  "family": "آل قراص",
   "root_id": "P0001",
-  "source": "كتاب العائلة",
-  "data_url": "",
+  "source": "كتاب «آل قراص سيرة ومسيرة رجال ومشجرات أجيال»",
+  "data_url": "https://script.google.com/macros/s/AKfycbx2XXMMCaYuOrMA6tFkC0czxEpB-Co42cnnQN0UAbgqix4VlphD050kUJoxS3nBq5yM/exec",
   "whatsapp": "",
-  "app_id": "org.familytree.alsalem"
+  "app_id": "org.familytree.wadgarras",
+  "open_levels": 3
 }
