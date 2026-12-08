@@ -22,7 +22,7 @@ html{direction:rtl}
   --grad:linear-gradient(170deg,#0E6B74 0%,#1B8A98 45%,#3A9FC4 100%); --bar:rgba(6,70,80,.72); --solid:#136E7A; --bg:#167C88; --card:rgba(6,62,72,.86)}}
 :root[data-theme="dark"]{--grad:linear-gradient(170deg,#0E6B74 0%,#1B8A98 45%,#3A9FC4 100%); --bar:rgba(6,70,80,.72); --solid:#136E7A; --bg:#167C88; --card:rgba(6,62,72,.86)}
 /* family colour themes (family.json: theme) */
-:root[data-fam="green"]{--g2:#44A578;--bg:#1D5C44;--grad:linear-gradient(170deg,#0F4733 0%,#1A6548 40%,#2A7A57 75%,#358565 100%);--bar:rgba(9,48,34,.74);--solid:#175A41;--card:rgba(8,46,33,.88);--accent:#F4D58A;--accent-ink:#2A2205;--accent-soft:rgba(244,213,138,.16);--root:#0A2C20;--gc0:#0F4733;--gc1:#1A6548;--gc2:#2A7A57;--gc3:#358565}
+:root[data-fam="green"]{--g2:#1E6B47;--bg:#2F8A62;--grad:linear-gradient(170deg,#237452 0%,#2F8A62 40%,#3C9A70 75%,#4AA67C 100%);--bar:rgba(22,84,58,.72);--solid:#2A7D58;--card:rgba(20,76,52,.88);--accent:#F4D58A;--accent-ink:#2A2205;--accent-soft:rgba(244,213,138,.16);--root:#124A33;--gc0:#237452;--gc1:#2F8A62;--gc2:#3C9A70;--gc3:#4AA67C}
 :root[data-fam="sand"]{--bg:#7A5634;--grad:linear-gradient(170deg,#4E321C 0%,#6B4A2C 40%,#87603A 75%,#9A7146 100%);--bar:rgba(56,35,18,.74);--solid:#664629;--card:rgba(52,33,17,.88);--accent:#F4D58A;--accent-ink:#2A2205;--accent-soft:rgba(244,213,138,.16);--root:#33200F;--gc0:#4E321C;--gc1:#6B4A2C;--gc2:#87603A;--gc3:#9A7146}
 :root[data-fam="navy"]{--bg:#1C2E57;--grad:linear-gradient(170deg,#0F1B3A 0%,#1A2B52 40%,#243C6B 75%,#2E4A7E 100%);--bar:rgba(11,20,44,.74);--solid:#192A50;--card:rgba(11,20,42,.88);--accent:#F4D58A;--accent-ink:#2A2205;--accent-soft:rgba(244,213,138,.16);--root:#0A1430;--gc0:#0F1B3A;--gc1:#1A2B52;--gc2:#243C6B;--gc3:#2E4A7E}
 
@@ -626,13 +626,18 @@ function layout(){
     const tr=build(ROOT_ID,0), leaves=[];
     const walk=t=>{ if(!t.kids.length&&t.d>0) leaves.push(t); t.kids.forEach(walk); }; walk(tr);
     if(leaves.length){
-      const SPAN=Math.PI*0.9, need=leaves.reduce((x,t)=>x+t.w+GAP,0);
+      const SPAN=Math.PI*0.82, need=leaves.reduce((x,t)=>x+t.w*.72+GAP,0);
       const R=Math.max(FIX*LIFT*1.2, need/SPAN);
       let ang=SPAN/2;                                   // RTL: the first child on the right
-      const place=t=>{ if(!t.kids.length){ const da=(t.w+GAP)/R; t.a=ang-da/2; ang-=da; }
+      let li=0;
+      const place=t=>{ if(!t.kids.length){ const da=(t.w*.72+GAP)/R; t.a=ang-da/2; ang-=da; t.lf=li++; }
         else { t.kids.forEach(place); t.a=(t.kids[0].a+t.kids[t.kids.length-1].a)/2; } };
       place(tr);
-      const put=t=>{ for(const c of t.kids){ const r=Math.max(c.d*R/FIX, c.d*LIFT);
+      const step=R/FIX;
+      const put=t=>{ t.kids.forEach((c,i)=>{ c.si=i; }); for(const c of t.kids){
+          // stagger: neighbours alternate a little higher / lower, so the crown looks like branches, not a ring
+          const jig=(c.kids.length?.14:.26)*step*((c.lf??c.si)%2?1:-1);
+          const r=Math.max(c.d*step, c.d*LIFT)+(c.d>1?jig:0);
           const n={id:c.id,x:r*Math.sin(c.a),y:-(root.h/2)-r*Math.cos(c.a),w:c.w,h:PH,depth:c.d,parent:t.id};
           nodes.push(n); laid[c.id]=n; links.push({id:t.id+'>'+c.id,s:laid[t.id],t:n}); levelTop=Math.min(levelTop,n.y); put(c); } };
       put(tr);
