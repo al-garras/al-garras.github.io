@@ -26,6 +26,26 @@ html{direction:rtl}
 :root[data-fam="sand"]{--bg:#7A5634;--grad:linear-gradient(170deg,#4E321C 0%,#6B4A2C 40%,#87603A 75%,#9A7146 100%);--bar:rgba(56,35,18,.74);--solid:#664629;--card:rgba(52,33,17,.88);--accent:#F4D58A;--accent-ink:#2A2205;--accent-soft:rgba(244,213,138,.16);--root:#33200F;--gc0:#4E321C;--gc1:#6B4A2C;--gc2:#87603A;--gc3:#9A7146}
 :root[data-fam="navy"]{--bg:#1C2E57;--grad:linear-gradient(170deg,#0F1B3A 0%,#1A2B52 40%,#243C6B 75%,#2E4A7E 100%);--bar:rgba(11,20,44,.74);--solid:#192A50;--card:rgba(11,20,42,.88);--accent:#F4D58A;--accent-ink:#2A2205;--accent-soft:rgba(244,213,138,.16);--root:#0A1430;--gc0:#0F1B3A;--gc1:#1A2B52;--gc2:#243C6B;--gc3:#2E4A7E}
 
+/* light themes: sky blue and plain white, with dark text */
+:root[data-fam="sky"]{--bg:#CBEBF6;--grad:linear-gradient(170deg,#E6F7FD 0%,#CFEEF9 45%,#B3E1F2 100%);--gc0:#E6F7FD;--gc1:#CFEEF9;--gc2:#C0E8F6;--gc3:#B3E1F2;--bar:rgba(255,255,255,.72);--solid:#BFE6F4}
+:root[data-fam="white"]{--bg:#FFFFFF;--grad:linear-gradient(#FFFFFF,#FFFFFF);--gc0:#FFFFFF;--gc1:#FFFFFF;--gc2:#FFFFFF;--gc3:#FFFFFF;--bar:rgba(244,249,251,.95);--solid:#F2F7F9}
+:root[data-fam="sky"],:root[data-fam="white"]{--ink:#0B3E4C;--muted:rgba(11,62,76,.78);--line:rgba(11,62,76,.2);--surface:rgba(255,255,255,.7);--sunk:rgba(11,62,76,.06);--card:rgba(255,255,255,.96);--accent:#127C8A;--accent-ink:#fff;--accent-soft:rgba(18,124,138,.12);color-scheme:light}
+:root[data-fam="sky"] body,:root[data-fam="white"] body{text-shadow:none}
+:root[data-fam="sky"] .lnk,:root[data-fam="white"] .lnk{stroke:rgba(20,96,116,.42)}
+:root[data-fam="sky"] .lnk.on,:root[data-fam="white"] .lnk.on{stroke:#0E5E66}
+:root[data-fam="sky"] .nd rect.pill,:root[data-fam="white"] .nd rect.pill{stroke:rgba(255,255,255,.7)}
+:root[data-fam="sky"] #trunkG stop,:root[data-fam="white"] #trunkG stop{stop-color:#3E98AA}
+:root[data-fam="sky"] #deco text,:root[data-fam="white"] #deco text{fill:var(--muted)}
+:root[data-fam="sky"] #deco path[stroke],:root[data-fam="white"] #deco path[stroke]{stroke:rgba(30,110,130,.25)}
+:root[data-fam="sky"] #deco ellipse,:root[data-fam="white"] #deco ellipse{fill:rgba(30,110,130,.08)}
+:root[data-fam="sky"] .top,:root[data-fam="white"] .top,:root[data-fam="sky"] .tabs,:root[data-fam="white"] .tabs{border-color:rgba(11,62,76,.12)}
+:root[data-fam="sky"] .rb,:root[data-fam="white"] .rb,:root[data-fam="sky"] .note-btn,:root[data-fam="white"] .note-btn{background:#1E8E9C;border-color:#1E8E9C;color:#fff}
+:root[data-fam="mid"]{--bg:#5BB8C4;--grad:linear-gradient(170deg,#4DB3BC 0%,#5CBDC8 40%,#67B8D4 75%,#70B2D4 100%);--gc0:#4DB3BC;--gc1:#5CBDC8;--gc2:#67B8D4;--gc3:#70B2D4;--bar:rgba(40,140,152,.7);--solid:#4AAAB6;--card:rgba(30,120,134,.88)}
+.nd.big text{font-family:var(--f-display);font-size:22px;font-weight:700}
+:root[data-fam="p2"]{--bg:#3F86C6;--grad:linear-gradient(170deg,#2F6FB3 0%,#3F86C6 40%,#55A0D8 75%,#6DB6E4 100%);--gc0:#2F6FB3;--gc1:#3F86C6;--gc2:#55A0D8;--gc3:#6DB6E4;--bar:rgba(30,80,140,.7);--solid:#3A7CBC;--card:rgba(24,70,124,.9);--root:#123B66}
+:root[data-fam="p3"]{--bg:#3AA88C;--grad:linear-gradient(170deg,#2C957A 0%,#3AA88C 40%,#4DB89C 75%,#66C7AC 100%);--gc0:#2C957A;--gc1:#3AA88C;--gc2:#4DB89C;--gc3:#66C7AC;--bar:rgba(22,110,88,.72);--solid:#349E83;--card:rgba(18,96,76,.9);--root:#0D4A3B;--g2:#1E6B47}
+:root[data-fam="royal"]{--bg:#2A4E86;--grad:linear-gradient(170deg,#1B3463 0%,#2A4E86 45%,#3D68A6 80%,#5280BC 100%);--gc0:#1B3463;--gc1:#2A4E86;--gc2:#3D68A6;--gc3:#5280BC;--bar:rgba(16,32,64,.74);--solid:#26487D;--card:rgba(14,30,60,.9);--root:#0C1A36;--accent:#F4D58A;--accent-ink:#2A2205}
+:root{--root:#0A3D40}
 *{box-sizing:border-box}
 html,body{height:100%}
 body{background:var(--bg) var(--grad) fixed;min-height:100%;text-shadow:0 1px 2px rgba(0,60,70,.18);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6;-webkit-tap-highlight-color:transparent}
@@ -606,17 +626,37 @@ function ext(name,sub){return `<span class="pc ext"><span class="gen inlaw">—<
 const TK={};            // tree children: each person appears once, under the parent who is of the lineage
 function treeParent(p){ if(p.f&&P[p.f]&&!P[p.f].l&&P[p.f].gen!=null) return p.f; if(p.m&&P[p.m]&&!P[p.m].l&&P[p.m].gen!=null) return p.m; return null; }
 function kidsOf(id){return (KIDS[id]||[]).filter(k=>!P[k].l)}
-let OPEN=[ROOT_ID], SEL=null, svg, zoom, measureCtx, laid={}, firstFit=false;
+let RLBL_='', GSHIFT=0, OPEN=[ROOT_ID], SEL=null, svg, zoom, measureCtx, laid={}, firstFit=false;
 const PH=36, RH=50, TIER=54, GAP=12, LIFT=112;
 function textW(t,big){ if(!measureCtx){measureCtx=document.createElement('canvas').getContext('2d')} measureCtx.font=(big?'700 22px ':'600 15px ')+getComputedStyle(document.body).fontFamily; return measureCtx.measureText(t).width }
 function perRow(){ return innerWidth<520?4:(innerWidth<900?6:8) }
 const FIX=Math.max(1,parseInt(FAM.open_levels)||1);   // generations whose children are always shown (family.json: open_levels)
 function layout(){
   const nodes=[], links=[]; laid={};
-  const root={id:ROOT_ID,x:0,y:0,w:Math.max(110,textW(P[ROOT_ID].n,true)+56),h:RH,depth:0};
+  const k1=kidsOf(ROOT_ID), MERGE=false&&FIX>=2&&k1.length===1;   // a single son shares the root's box: «مضوي علي قراص»
+  const RLBL=MERGE?P[k1[0]].n+' '+P[ROOT_ID].n:P[ROOT_ID].n;
+  const root={id:ROOT_ID,x:0,y:0,w:MERGE?Math.max(textW(P[k1[0]].n,true),textW(P[ROOT_ID].n,true))*1.4+48:(FIX===3&&FAM.fan===false?textW(RLBL,true)+36:Math.max(110,textW(RLBL,true)+56)),h:MERGE?88:RH,depth:0,sc:FIX===3&&FAM.fan===false?1.4:1}; RLBL_=MERGE?[P[k1[0]].n,P[ROOT_ID].n]:RLBL; GSHIFT=0;
   nodes.push(root); laid[ROOT_ID]=root;
   // fixed top: every person of the first FIX generations has their children shown
   let level=[root], levelTop=root.y, L=0;
+  if(FIX===3&&FAM.fan===false){
+    // three fixed generations, like a small tree: the sons of the 2nd generation alternate between a lower and an upper row,
+    // so each name can be large and the rows interlock
+    // every box the same size: as wide as the longest name among them
+    const fixedIds=[]; (function w(id,d){ if(d>3) return; if(d) fixedIds.push(id); kidsOf(id).forEach(k=>w(k,d+1)); })(ROOT_ID,0);
+    const W0=Math.max(...fixedIds.map(id=>textW(P[id].n)))+30, wOf=()=>W0, seen=new Set([ROOT_ID]);
+    const add=(id,d,par,x,y,sc)=>{ const n={id,x,y,w:wOf(id),h:PH,depth:d,parent:par,sc}; nodes.push(n); laid[id]=n; links.push({id:par+'>'+id,s:laid[par],t:n}); levelTop=Math.min(levelTop,y); return n; };
+    const g1=kidsOf(ROOT_ID).filter(k=>!seen.has(k)); g1.forEach(k=>seen.add(k));
+    g1.forEach((k,i)=>{ const n=add(k,1,ROOT_ID,(g1.length-1)/2*160-i*160,-(root.h/2)-85,root.sc); n.w=root.w; n.h=root.h; n.big=true; });
+    const g2=[]; for(const a of g1) for(const k of kidsOf(a)) if(!seen.has(k)){ seen.add(k); g2.push({k,a}); }
+    g2.forEach((it,i)=>add(it.k,2,it.a,((g2.length-1)/2-i)*(W0*1.6+26),-(root.h/2)-175,1.6));
+    const g3=[]; for(const it of g2) for(const k of kidsOf(it.k)) if(!seen.has(k)){ seen.add(k); g3.push({k,a:it.k}); }
+    const SC=1.6, step=W0*SC*0.6, YL=-(root.h/2)-320, YU=YL-82;
+    g3.forEach((it,i)=>{ add(it.k,3,it.a,((g3.length-1)/2-i)*step,i%2?YU:YL,SC);
+      // an upper-row line drops straight through the gap between its two lower neighbours, then bends to its father
+      if(i%2) links[links.length-1].thru=YL+PH*SC/2+14; });
+    L=3;
+  } else
   if(FIX>=2&&FAM.fan!==false){
     // a fan: generation d sits on a half-circle of radius d*R/FIX around the root, each branch in its own slice
     const seen=new Set([ROOT_ID]);
@@ -624,11 +664,18 @@ function layout(){
       if(d<FIX) for(const k of kidsOf(id)) if(!seen.has(k)){ seen.add(k); t.kids.push(build(k,d+1)); }
       return t; };
     const tr=build(ROOT_ID,0), leaves=[];
+    // the densest branches go to the middle of the crown, the lighter ones to the sides
+    const nl=t=>t.kids.length?t.kids.reduce((a,c)=>a+nl(c),0):1;
+    for(const g1 of tr.kids){ const g2=g1.kids; g2.forEach((t,i)=>{ const right=g2.length>1&&i<g2.length/2;
+      t.kids.sort((a,b)=>nl(b)-nl(a)); }); }
     const walk=t=>{ if(!t.kids.length&&t.d>0) leaves.push(t); t.kids.forEach(walk); }; walk(tr);
     if(leaves.length){
-      const SPAN=Math.PI*0.82, need=leaves.reduce((x,t)=>x+t.w*.72+GAP,0);
+      const SPAN=Math.PI*0.92, need=leaves.reduce((x,t)=>x+t.w*.72+GAP,0);
       const R=Math.max(FIX*LIFT*1.2, need/SPAN);
-      let ang=SPAN/2;                                   // RTL: the first child on the right
+      // turn the crown a little to the left (there is room there) so the right end does not hang low;
+      // the right-most branch's children face inward, toward their neighbours
+      let ang=SPAN/2-Math.PI*0.06;
+      const g3all=[]; tr.kids.forEach(a=>a.kids.forEach(b=>b.kids.forEach(c=>g3all.push(c)))); if(g3all[0]) g3all[0].kids.reverse();                                   // RTL: the first child on the right
       let li=0;
       const place=t=>{ if(!t.kids.length){ const da=(t.w*.72+GAP)/R; t.a=ang-da/2; ang-=da; t.lf=li++; }
         else { t.kids.forEach(place); t.a=(t.kids[0].a+t.kids[t.kids.length-1].a)/2; } };
@@ -639,12 +686,16 @@ function layout(){
           const jig=(c.kids.length?.14:.26)*step*((c.lf??c.si)%2?1:-1);
           let n;
           const R3=Math.max(3*LIFT*1.05, R*0.62);
-          if(c.d===1) n={id:c.id,x:0,y:-(root.h/2)-62,w:c.w,h:PH,depth:1,parent:t.id};
-          else if(c.d===2){ const k=t.kids.length, i=c.si; n={id:c.id,x:(k===1?0:((k-1)/2-i)*120),y:-(root.h/2)-140,w:c.w,h:PH,depth:2,parent:t.id}; }
-          else { const r=c.d===3?R3:R3+(c.d-3)*LIFT*1.25+jig*1.4;
-            n={id:c.id,x:r*Math.sin(c.a),y:-(root.h/2)-60-r*Math.cos(c.a),w:c.w,h:PH,depth:c.d,parent:t.id}; }
+          if(c.d===1&&MERGE){ laid[c.id]=laid[ROOT_ID]; put(c); continue; }
+          if(c.d===1) n={id:c.id,x:0,y:-(root.h/2)-150,w:c.w,h:PH,depth:1,parent:t.id,sc:1.45};
+          else if(c.d===2){ const k=t.kids.length, i=c.si; n={id:c.id,x:(k===1?0:((k-1)/2-i)*150),y:-(root.h/2)-(MERGE?120:235),w:c.w,h:PH,depth:2,parent:t.id,sc:1.5}; }
+          else { const r=(c.d===3?R3:R3+(c.d-3)*LIFT*1.25+jig*1.4)+95;
+            n={id:c.id,x:r*Math.sin(c.a),y:-(root.h/2)-60-r*Math.cos(c.a),w:c.w,h:PH,depth:c.d,parent:t.id,sc:c.d===3?1.25:1}; }
           nodes.push(n); laid[c.id]=n; links.push({id:t.id+'>'+c.id,s:laid[t.id],t:n}); levelTop=Math.min(levelTop,n.y); put(c); } };
       put(tr);
+      // tall phone screens: give the crown a little more height
+      if(innerWidth/Math.max(1,innerHeight)<0.8){ const SY=1.3, b=-(root.h/2)-60;
+        for(const n of nodes) if(n.depth>=3){ n.y=b+(n.y-b)*SY; levelTop=Math.min(levelTop,n.y); } }
     }
     L=FIX;
   } else
@@ -688,11 +739,11 @@ function layout(){
   return {nodes,links};
 }
 function topIds(){ return Object.values(laid).filter(n=>n.depth<=FIX).map(n=>n.id); }
-function linkPath(l){ const s=l.s,t=l.t, sy=s.y-s.h/2+4, ty=t.y+t.h/2, my=(sy+ty)/2; return `M${s.x},${sy} C${s.x},${my} ${t.x},${my+ (sy-ty)*.12} ${t.x},${ty}`; }
+function linkPath(l){ if(l.thru!=null){ const s=l.s,t=l.t,sy=s.y-s.h*(s.sc||1)/2+4,yb=l.thru,my=(sy+yb)/2; return `M${s.x},${sy} C${s.x},${my} ${t.x},${my} ${t.x},${yb} L${t.x},${t.y+t.h*(t.sc||1)/2}`; } const s=l.s,t=l.t, sy=s.y-s.h/2+4, ty=t.y+t.h/2, my=(sy+ty)/2; return `M${s.x},${sy} C${s.x},${my} ${t.x},${my+ (sy-ty)*.12} ${t.x},${ty}`; }
 function strokeW(d){ return [11,7,4.6,3.4,2.6,2.1,1.8][Math.min(d-1,6)] }
 function onPath(){ const set=new Set(); if(!SEL) return set; for(const x of OPEN){ set.add(x); if(x===SELP) break; } set.add(SEL); return set; }
 let SELP=null;
-function nodeFill(d){ return d.id===ROOT_ID?'var(--root)':`var(--g${Math.min(d.depth||P[d.id].gen||1,12)})` }  // colour by the chart being viewed: parent's generation + 1
+function nodeFill(d){ return d.id===ROOT_ID?'var(--root)':`var(--g${Math.max(1,Math.min((d.depth||P[d.id].gen||1)-(GSHIFT||0),12))})` }  // colour by the chart being viewed: parent's generation + 1
 function drawDeco(){
   const r=laid[ROOT_ID], y=r.y+r.h/2;
   const trunk=`M-30,${y} C-32,${y+70} -38,${y+150} -70,${y+215} L70,${y+215} C38,${y+150} 32,${y+70} 30,${y} Z`;
@@ -722,20 +773,22 @@ function renderTree(anim=true){
   E.append('g').attr('class','bud');
   const M=E.merge(N);
   M.attr('aria-label',d=>P[d.id].n).classed('root',d=>d.id===ROOT_ID).classed('on',d=>on.has(d.id)).classed('sel',d=>d.id===SEL).classed('me',d=>d.id===ME)
-   .classed('near',d=>SEL&&(d.parent===SEL||d.parent===treeParent(P[SEL])));
+   .classed('big',d=>!!d.big).classed('near',d=>SEL&&(d.parent===SEL||d.parent===treeParent(P[SEL])));
   M.select('rect').attr('x',d=>-d.w/2).attr('y',d=>-d.h/2).attr('width',d=>d.w).attr('height',d=>d.h).attr('rx',d=>d.h/2).attr('fill',d=>nodeFill(d))
    .attr('stroke',d=>d.id===ROOT_ID?'var(--gold)':null).attr('stroke-width',d=>d.id===ROOT_ID?2:null);
-  M.select('text').text(d=>P[d.id].n).attr('y',1);
+  M.select('text').each(function(d){ const t=d3.select(this); t.attr('y',1);
+    if(d.id===ROOT_ID&&Array.isArray(RLBL_)){ t.text(null); t.append('tspan').attr('x',0).attr('y',-16).style('font-size','31px').text(RLBL_[0]); t.append('tspan').attr('x',0).attr('y',21).style('font-size','27px').style('opacity',.92).text(RLBL_[1]); }
+    else t.text(d.id===ROOT_ID&&!Array.isArray(RLBL_)?RLBL_:P[d.id].n); });
   M.select('.bud').each(function(d){ const k=kidsOf(d.id).length, open=(OPEN.includes(d.id)||d.depth<FIX)&&d.id!==ROOT_ID;
     this.innerHTML = (k&&!open&&d.id!==ROOT_ID)? `<circle cx="${d.w/2-6}" cy="${-d.h/2+2}" r="10"/><text x="${d.w/2-6}" y="${-d.h/2+3}" text-anchor="middle" dominant-baseline="central">${k}</text>`:''; });
-  M.transition(T).style('opacity',1).attr('transform',d=>`translate(${d.x},${d.y})`);
+  M.transition(T).style('opacity',1).attr('transform',d=>`translate(${d.x},${d.y}) scale(${d.sc||1})`);
 }
 function fitTo(ids,dur=650,minK=.42){
   const el=document.getElementById('treeSvg'), W=el.clientWidth, Hh=el.clientHeight; if(!W||!Hh) return false;
   const ns=ids.map(i=>laid[i]).filter(Boolean); if(!ns.length) return false;
   let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
-  for(const n of ns){x0=Math.min(x0,n.x-n.w/2);x1=Math.max(x1,n.x+n.w/2);y0=Math.min(y0,n.y-n.h/2-14);y1=Math.max(y1,n.y+n.h/2)}
-  const padTop=70, padBot=SEL?190:40;
+  for(const n of ns){const c=n.sc||1; x0=Math.min(x0,n.x-n.w*c/2);x1=Math.max(x1,n.x+n.w*c/2);y0=Math.min(y0,n.y-n.h*c/2-14*c);y1=Math.max(y1,n.y+n.h*c/2)}
+  const padTop=(FIX===3&&FAM.fan===false&&!SEL)?150:70, padBot=SEL?190:40;
   let k=Math.min((W-32)/(x1-x0), (Hh-padTop-padBot)/(y1-y0), 1.15); k=Math.max(k,minK);
   const cx=(x0+x1)/2, cy=(y0+y1)/2;
   const t=d3.zoomIdentity.translate(W/2-cx*k, padTop+(Hh-padTop-padBot)/2-cy*k).scale(k);

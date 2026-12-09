@@ -14,5 +14,6 @@ def inject(html):
 
 # window/status-bar colour for each theme in family.json ("theme"): (main, dark)
 THEME_COLORS = {'': ('#1C9AA2', '#13707A'), 'green': ('#1FAA78', '#0F7D57'),
-                'sand': ('#6B4A2C', '#4E321C'), 'navy': ('#1A2B52', '#0F1B3A')}
+                'sand': ('#6B4A2C', '#4E321C'), 'navy': ('#1A2B52', '#0F1B3A'),
+                'royal': ('#2A4E86', '#1B3463')}
 THEME = THEME_COLORS.get(FAM.get('theme', ''), THEME_COLORS[''])
